@@ -1,5 +1,5 @@
 import { fr } from 'date-fns/locale';
-import { Interaction, type ActiveElement, type ChartConfiguration, type ChartDataset, type InteractionModeFunction, type TooltipItem } from 'chart.js';
+import { Chart as ChartJs, Interaction, type ActiveElement, type ChartConfiguration, type ChartDataset, type InteractionModeFunction, type Plugin, type TooltipItem } from 'chart.js';
 import { getRelativePosition } from 'chart.js/helpers';
 import type { FullAnalysis } from '../../core/calc/analysis';
 import { levelSeries } from '../../core/calc/consumption';
@@ -14,6 +14,27 @@ import { fmt } from '../../shared/format';
 type XY = { x: number; y: number; refill?: Refill; heightCm?: number };
 
 const TODAY_LABEL = "Aujourd'hui";
+
+/** Écrit « Aujourd'hui » au-dessus du trait vertical, sans déborder du graphique. */
+const todayLabel = (now: number, c: ChartColors): Plugin => ({
+  id: 'todayLabel',
+  afterDatasetsDraw: (chart) => {
+    const index = chart.data.datasets.findIndex((d) => d.label === TODAY_LABEL);
+    if (index < 0 || !chart.isDatasetVisible(index)) {
+      return;
+    }
+    const { ctx, chartArea, scales } = chart;
+    ctx.save();
+    ctx.font = `600 12px ${ChartJs.defaults.font.family}`;
+    ctx.fillStyle = c.text;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const half = ctx.measureText(TODAY_LABEL).width / 2;
+    const x = scales['x']?.getPixelForValue(ms(now)) ?? chartArea.left;
+    ctx.fillText(TODAY_LABEL, Math.min(Math.max(x, chartArea.left + half), chartArea.right - half), chartArea.top - 4);
+    ctx.restore();
+  },
+});
 
 declare module 'chart.js' {
   interface InteractionModeMap {
@@ -136,6 +157,26 @@ export function levelChart(
       order: 0,
     });
 
+    // Du dernier relevé à aujourd'hui, le contenu est estimé : même couleur, en tirets.
+    const best = analysis.best;
+    const estimated = best?.points.filter((p) => p.day < now) ?? [];
+    if (best && estimated.length > 0) {
+      datasets.push({
+        type: 'line',
+        label: 'Contenu estimé depuis le relevé',
+        data: [...estimated.map((p) => ({ x: ms(p.day), y: Math.round(p.liters) })), { x: ms(now), y: Math.round(best.currentLiters) }],
+        borderColor: c.real,
+        backgroundColor: alpha(c.real, 0.12),
+        fill: 'origin',
+        borderDash: [6, 4],
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        tension: 0,
+        order: 2,
+      });
+    }
+
     for (const key of ['history', 'adjusted', 'reference'] as const) {
       const forecast = analysis.forecasts[key];
       if (!forecast || !options.profiles.has(key)) {
@@ -145,7 +186,10 @@ export function levelChart(
       datasets.push({
         type: 'line',
         label: `Prévision · ${forecast.profile.label}`,
-        data: forecast.points.filter((p) => p.day <= maxDay).map((p) => ({ x: ms(p.day), y: Math.round(p.liters) })),
+        data: [
+          { x: ms(now), y: Math.round(forecast.currentLiters) },
+          ...forecast.points.filter((p) => p.day > now && p.day <= maxDay).map((p) => ({ x: ms(p.day), y: Math.round(p.liters) })),
+        ],
         borderColor: color,
         backgroundColor: color,
         borderDash: [6, 4],
@@ -169,20 +213,35 @@ export function levelChart(
         { x: ms(now), y: 0 },
         { x: ms(now), y: Math.round(analysis.capacity) },
       ],
-      borderColor: alpha(c.muted, 0.6),
-      borderWidth: 1,
+      borderColor: c.text,
+      borderWidth: 1.5,
       pointRadius: 0,
       order: 3,
     });
+    if (best) {
+      datasets.push({
+        type: 'scatter',
+        label: "Contenu aujourd'hui",
+        data: [{ x: ms(now), y: Math.round(best.currentLiters) }],
+        pointRadius: 6,
+        pointHoverRadius: 8,
+        backgroundColor: c.real,
+        borderColor: c.surface,
+        borderWidth: 2,
+        order: 0,
+      });
+    }
 
     return {
       type: 'line',
       data: { datasets: datasets as ChartDataset<'line', XY[]>[] },
+      plugins: [todayLabel(now, c)],
       options: {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
         parsing: false,
+        layout: { padding: { top: 20 } },
         interaction: { mode: 'markersFirst', intersect: false },
         plugins: {
           legend: chartLegend(c),

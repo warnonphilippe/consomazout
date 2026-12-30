@@ -157,11 +157,12 @@ En haut de la page, les indicateurs résument le nombre de livraisons, la dépen
 ### Graphique « Contenu de la cuve »
 
 - **Ligne bleue pleine** : contenu de la cuve reconstitué jour par jour. Entre deux relevés, il diminue selon la consommation, plus vite en hiver qu'en été. À chaque livraison, il monte d'un coup de la quantité livrée.
+- **Ligne bleue en tirets** : contenu estimé depuis le dernier relevé, jusqu'à aujourd'hui.
 - **Points bleus** : les relevés. La courbe passe exactement par chacun d'eux.
 - **Triangles** : les pleins, placés au niveau atteint juste après la livraison. Survolez-en un pour voir les litres et le prix.
-- **Lignes pointillées** : les prévisions, une par profil (voir ci-dessous).
+- **Lignes pointillées** : les prévisions à partir d'aujourd'hui, une par profil (voir ci-dessous).
 - **Ligne rouge** : le seuil d'alerte. **Ligne grise pointillée** : le remplissage maximal.
-- **Trait vertical** : aujourd'hui.
+- **Trait vertical « Aujourd'hui »** : le gros point bleu y marque le contenu estimé du jour.
 
 Les boutons au-dessus du graphique règlent la période d'historique affichée (6 mois à tout) et l'horizon de prévision (6 à 18 mois). Cliquez sur un élément de la légende pour masquer ou afficher la courbe correspondante.
 
