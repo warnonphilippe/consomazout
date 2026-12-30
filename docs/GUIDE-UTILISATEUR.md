@@ -317,7 +317,7 @@ La version précédente du fichier est conservée à côté, sous le nom `consom
 
 ## Sources des données de référence
 
-- **Consommation annuelle** : le bilan énergétique de la Wallonie (secteur domestique) estime la consommation moyenne d'un ménage pour le chauffage et l'eau chaude à environ 19 300 kWh/an, soit environ 1 950 L de mazout (un litre de mazout ≈ 10 kWh). Une maison de 100 à 150 m² consomme couramment de 1 500 à 2 500 L/an selon son isolation. Sources : [SPW Énergie – bilans énergétiques](https://energie.wallonie.be/servlet/Repository/bilan-2020-domestique-et-equivalents.pdf?ID=76237).
+- **Consommation annuelle** : le bilan énergétique de la Wallonie (secteur domestique) estime la consommation moyenne d'un ménage pour le chauffage et l'eau chaude à environ 19 300 kWh/an, soit environ 1 950 L de mazout (un litre de mazout ≈ 10 kWh). Une maison de 100 à 150 m² consomme couramment de 1 500 à 2 500 L/an selon son isolation. Sources : [SPW Énergie](https://energie.wallonie.be/).
 - **Saisonnalité** : degrés-jours 15/15 normaux à Uccle, publiés par l'IRM. De janvier à décembre : 365,1 · 321,6 · 256,5 · 162,8 · 69,9 · 22,7 · 3,3 · 4,0 · 33,0 · 122,2 · 245,2 · 346,8 (total 1 953,1). Source : [IRM – degrés-jours](https://www.meteo.be/fr/services/produits-et-services/degres-jours).
 - **Eau chaude sanitaire** : environ 300 L/an pour un ménage de 4 personnes, soit environ 15 % de la consommation totale. C'est une estimation.
 
